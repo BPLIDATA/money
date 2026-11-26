@@ -323,8 +323,8 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
   <section id="p-add" class="hide">
     <div class="card">
       <div class="seg tri">
-        <button id="bExp" class="on">รายจ่าย</button>
         <button id="bInc">รายรับ</button>
+        <button id="bExp" class="on">รายจ่าย</button>
         <button id="bTrf">โอนเงิน</button>
       </div>
 
@@ -417,8 +417,8 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
     <div id="eForm">
       <label>ประเภท</label>
       <div class="seg" id="eSeg">
-        <button type="button" id="eBExp">รายจ่าย</button>
         <button type="button" id="eBInc">รายรับ</button>
+        <button type="button" id="eBExp">รายจ่าย</button>
       </div>
       <label>กองทุน</label><select id="eFund"></select>
       <label>จำนวนเงิน (บาท)</label><input id="eAmt" type="number" step="any" inputmode="decimal">
@@ -2621,7 +2621,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
     if(!S.logs.length){ ll.appendChild(el("div", "emp", "ยังไม่มีประวัติ")); return; }
 
     S.logs.forEach(function(g){
-      var r = el("div", "item"), m = el("div", "m"), sn = g.snap || {};
+      var r = el("div", "item"), m = el("div", "m"), head = el("div", "t"), sn = g.snap || {};
       var isDel = (g.action === "delete"), isEdit = (g.action === "edit"), isPriv = g.action && g.action.indexOf("privacy") === 0;
       var tagCls = isDel ? " d" : (isEdit ? " split" : (isPriv ? " acc" : ""));
       var tagTxt = isDel ? "ลบ" : (isEdit ? "แก้ไข" : (isPriv ? "สิทธิ์" : "เพิ่ม"));
