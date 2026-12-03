@@ -402,6 +402,9 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
   </section>
 
   <!-- หน้าประวัติกิจกรรม -->
+  <section id="p-watchlist" class="hide" style="position:fixed;inset:0;z-index:20;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--bg)">
+    <iframe title="ViewDime หุ้นที่ติดตาม" src="watchlist.html" style="display:block;width:100%;height:100%;border:0"></iframe>
+  </section>
   <section id="p-log" class="hide">
     <div class="card"><div id="logList"></div></div>
   </section>
@@ -551,6 +554,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
   <button data-t="add">➕ เพิ่ม</button>
   <button data-t="goals">🎯 เป้าหมาย</button>
   <button data-t="log">🕘 ประวัติ<span id="bdg" class="badge hide"></span></button>
+  <button data-t="watchlist">📈 หุ้น</button>
 </nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -558,7 +562,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
 <script src="config.js"></script>
 <script>
 (function(){
-  var APP_VERSION = "3.0";
+  var APP_VERSION = "3.1";
   var $ = function(i){ return document.getElementById(i); };
   var TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
   var DEFAULT_CATS = {
@@ -952,7 +956,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
   function col(n){ return S.db.collection("rooms").doc(S.room).collection(n); }
 
   function show(page){
-    ["setup","home","add","goals","log"].forEach(function(p){
+    ["setup","home","add","goals","log","watchlist"].forEach(function(p){
       var sec = $("p-"+p);
       if(sec) sec.classList.toggle("hide", p !== page);
     });

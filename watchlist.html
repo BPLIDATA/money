@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ViewDime</title>
+<meta name="app-version" content="9">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViewDime">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" id="icon" href="">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#777;--line:#e6e6e6;--up:#1f8a5b;--dn:#c0392b;--chip:#f1f1f1;--card:#fff;--wbg:#fff3cd;--wfg:#664d03;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--fg:#f2f2f2;--mut:#999;--line:#2a2a2a;--up:#3ecf8e;--dn:#ff6b5b;--chip:#222;--card:#1b1b1b;--wbg:#4a3b0a;--wfg:#ffe69c}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif;max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:18px;margin:0}
+.rate{background:var(--chip);border-radius:20px;padding:8px 14px;font-size:14px;border:0;color:var(--fg)}
+.sum{margin:12px 18px 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.sum .big{font-size:26px;font-weight:700}
+.sum .sub{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 18px}
+.chip{flex:none;border:0;background:var(--chip);color:var(--fg);border-radius:16px;padding:7px 12px;font-size:13px}
+.chip.on{background:#2962ff;color:#fff}
+.banner{margin:10px 18px 0;padding:12px 14px;border-radius:12px;background:var(--wbg);color:var(--wfg);font-size:14px}
+.row{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.row .l{flex:1;min-width:0}
+.note{font-size:12px;font-weight:700;color:var(--mut);padding:10px 18px 0}
+.sym{font-size:19px;font-weight:600}
+.nm{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spark{width:64px;height:24px;margin:0 10px;flex:none}
+.r{text-align:right;flex:none}.px{font-size:19px;font-weight:600}.ch{font-size:13px}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--fg)}
+.usd{font-size:11px;color:var(--mut)}.hold{font-size:12px}
+.add{display:block;margin:24px auto;background:var(--chip);color:var(--fg);border:0;border-radius:28px;padding:14px 24px;font-size:16px;font-weight:600}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--fg);width:92%;max-width:400px;padding:18px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:16px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;padding:12px;border-radius:10px;border:0;font-size:15px;background:var(--chip);color:var(--fg)}
+.btns .pri{background:#2962ff;color:#fff}.btns .del{color:var(--dn)}
+.foot{font-size:12px;color:var(--mut);text-align:center;padding:0 18px 20px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:8px}
+.tab{flex:1;padding:12px;background:none;border:0;border-bottom:3px solid transparent;font-size:15px;font-weight:600;color:var(--mut)}
+.tab.on{color:var(--fg);border-color:#2962ff}
+.plus{flex:none;margin-left:10px;border:0;background:#2962ff;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;line-height:1}
+.plus.done{background:var(--chip);color:var(--up)}
+.srch{display:flex;gap:8px;padding:4px 18px 6px}.srch input{flex:1}
+.srch button{border:0;border-radius:10px;background:#2962ff;color:#fff;padding:0 16px;font-size:15px}
+#xmsg{padding:0 18px;min-height:16px}
+</style>
+</head>
+<body>
+<header><div><h1>📈 ViewDime</h1><div class="usd" id="stat">ยังไม่ได้ใส่ Alpaca Key</div></div><button class="rate" id="rateBtn"></button></header>
+<div id="banner"></div>
+<div class="tabs" id="tabs"></div>
+<div id="mine">
+<div class="sum" id="sum"></div>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<button class="add" id="addBtn">＋ เพิ่มสัญลักษณ์</button>
+</div>
+<div id="explore" style="display:none">
+<div class="chips" id="xchips"></div>
+<div class="srch"><input id="xq" placeholder="ค้นหาชื่อย่อหุ้น เช่น AMD, TSLA" autocapitalize="characters" autocorrect="off"><button id="xgo">ค้นหา</button></div>
+<div class="usd" id="xmsg"></div>
+<div id="xlist"></div>
+</div>
+<p class="foot">ราคาหุ้นสหรัฐฯ จาก Alpaca (ฟีด IEX) real-time ผ่าน WebSocket · เรต USD/THB จาก open.er-api.com<br>แตะแถวเพื่อแก้ไข/ตั้งจำนวนหุ้น/ราคาเตือน · แตะ ฿ ด้านบนเพื่อตั้งค่า<br>ราคาเตือนทำงานเฉพาะตอนเปิดแอปอยู่ · กำไร/ขาดทุนคำนวณด้วยเรตปัจจุบัน<br><span id="sy"></span></p>
+<p class="foot" style="padding-bottom:60px">ViewDime <b id="vn"></b><br>พัฒนาโดย ธนพงษ์ คิดประเสริฐ</p>
+
+<dialog id="dlg">
+  <div id="dTitle" style="font-weight:700;font-size:17px"></div>
+  <label>สัญลักษณ์ (ชื่อย่อหุ้นสหรัฐฯ เช่น NVDA)</label><input id="fSym" autocapitalize="characters" autocorrect="off">
+  <label>ชื่อ (ไม่ใส่ก็ได้)</label><input id="fName">
+  <div class="grid2"><div><label>จำนวนหุ้นที่ถือ</label><input id="fQty" type="number" step="any" inputmode="decimal"></div>
+  <div><label>ต้นทุนเฉลี่ย (USD/หุ้น)</label><input id="fCost" type="number" step="any" inputmode="decimal"></div></div>
+  <div class="grid2"><div><label>🔔 เตือนเมื่อขึ้นถึง (USD)</label><input id="fHi" type="number" step="any" inputmode="decimal"></div>
+  <div><label>🔔 เตือนเมื่อลงถึง (USD)</label><input id="fLo" type="number" step="any" inputmode="decimal"></div></div>
+  <label>โน้ต</label><input id="fNote">
+  <div class="btns"><button class="del" id="bDel">ลบ</button><button id="bCancel">ยกเลิก</button><button class="pri" id="bSave">บันทึก</button></div>
+</dialog>
+<dialog id="rdlg">
+  <div style="font-weight:700;font-size:17px">ตั้งค่า</div>
+  <label>1 USD = (บาท) — ปกติดึงอัตโนมัติ</label><input id="fRate" type="number" step="any" inputmode="decimal">
+  <label>Alpaca Key ID (ขึ้นต้นด้วย PK...)</label><input id="fKey" autocapitalize="off" autocorrect="off" placeholder="Key ID">
+  <label>Alpaca Secret Key</label><input id="fSec" type="password" autocapitalize="off" autocorrect="off" placeholder="Secret">
+  <label>รหัสซิงก์รายการหุ้น (ใช้รหัสเดียวกันทุกเครื่อง)</label><input id="fCode" autocapitalize="off" autocorrect="off">
+  <label style="margin-top:14px;color:var(--fg)"><input type="checkbox" id="fHold">ซิงก์จำนวนหุ้น/ต้นทุน/ราคาเตือนขึ้นออนไลน์ด้วย<br><span style="color:var(--mut)">ปิดไว้ = เก็บเฉพาะในเครื่องนี้ (เป็นส่วนตัวกว่า)</span></label>
+  <button class="rate" id="copyLink" style="margin-top:12px;width:100%">📋 คัดลอกลิงก์สำหรับเครื่องอื่น</button>
+  <div class="btns"><button id="rCancel">ยกเลิก</button><button class="pri" id="rSave">บันทึก</button></div>
+</dialog>
+
+<script>
+const DEF={rate:32.5,items:[
+{s:"MSFT",n:"Microsoft Corp.",p:543.26,c:-1.92,note:""},
+{s:"META",n:"Meta Platforms Inc Class A",p:645.16,c:3.79,note:"B707"},
+{s:"GOOGL",n:"Alphabet Inc (Google) Class A",p:290.68,c:2.53,note:"B386"},
+{s:"ASML",n:"ASML Holding NV Sponsored ADR",p:1539.23,c:25.98,note:"B1661"},
+{s:"SCHD",n:"Schwab US Dividend Equity ETF",p:35.47,c:0.30,note:"B33.12"},
+{s:"EOSE",n:"Eos Energy Enterprises, Inc.",p:1.87,c:-0.01,note:"ซื้อ WB1.81 Dime1.65"},
+{s:"VTI",n:"Vanguard Total Stock Market ETF",p:368.76,c:6.82,note:""},
+{s:"RKLB",n:"Rocket Lab Corporation",p:58.86,c:0,note:""}]};
+let st;
+try{st=JSON.parse(localStorage.getItem("wl")||"null")}catch(e){}
+if(!st||!st.items)st=JSON.parse(JSON.stringify(DEF));
+st.key=st.key||"";st.sec=st.sec||"";st.sort=st.sort||"manual";st.fired=st.fired||{};st.msgs=st.msgs||[];
+const save=()=>{try{localStorage.setItem("wl",JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const f=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=n=>n>0?"+":n<0?"−":"";
+const cl=n=>n>0?"up":n<0?"dn":"fl";
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>parseFloat(v)||0;
+let edit=-1,hist={},histT=0,rateT=0,ws,wsT,dirty=false,wsOk=false;
+
+// ---- คีย์/รหัสซิงก์ในลิงก์ (#k=..&s=..&c=..) ----
+function syncHash(){try{const p=[];if(st.key&&st.sec)p.push("k="+encodeURIComponent(st.key),"s="+encodeURIComponent(st.sec));if(st.sc)p.push("c="+encodeURIComponent(st.sc));history.replaceState(null,"",location.pathname+location.search+(p.length?"#"+p.join("&"):""))}catch(e){}}
+(function(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("k")&&h.get("s")){st.key=h.get("k");st.sec=h.get("s")}
+  if(h.get("c")&&h.get("c")!==st.sc){st.sc=h.get("c");st.ts=0}
+  if(!st.sc){const a=new Uint8Array(24);crypto.getRandomValues(a);st.sc=Array.from(a,b=>(b%36).toString(36)).join("");st.ts=0}
+  save();syncHash();
+})();
+
+// ---- แสดงผล ----
+const SORTS=[["manual","เรียงเอง"],["day","% วันนี้"],["val","มูลค่า"],["pl","กำไร %"],["az","A–Z"]];
+function renderChips(){$("chips").innerHTML=SORTS.map(([k,t])=>`<button class="chip${st.sort===k?" on":""}" data-k="${k}">${t}</button>`).join("")}
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;st.sort=b.dataset.k;save();renderChips();render()};
+function ord(){
+  const ix=st.items.map((_,i)=>i),g=i=>st.items[i];
+  const kf={day:i=>{const it=g(i),pv=it.p-it.c;return pv?it.c/pv:0},val:i=>(g(i).q||0)*g(i).p,pl:i=>{const it=g(i);return it.q&&it.k?it.p/it.k-1:-9}};
+  if(st.sort==="az")ix.sort((a,b)=>g(a).s.localeCompare(g(b).s));
+  else if(kf[st.sort])ix.sort((a,b)=>kf[st.sort](b)-kf[st.sort](a));
+  return ix;
+}
+function spark(it){
+  const h=hist[it.s];if(!h||h.length<2)return"";
+  const a=h.slice(-30).concat(it.p?[it.p]:[]),mn=Math.min(...a),mx=Math.max(...a),w=64,hh=24;
+  const pts=a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+","+(hh-1-(mx>mn?(v-mn)/(mx-mn)*(hh-2):hh/2)).toFixed(1)).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${hh}"><polyline fill="none" stroke="var(${a[a.length-1]>=a[0]?"--up":"--dn"})" stroke-width="1.6" points="${pts}"/></svg>`;
+}
+function renderSum(){
+  let val=0,day=0,cost=0,valK=0,n=0;
+  st.items.forEach(it=>{const q=it.q||0;if(!q||!it.p)return;n++;val+=q*it.p;day+=q*it.c;if(it.k){cost+=q*it.k;valK+=q*it.p}});
+  const r=st.rate;
+  if(!n){$("sum").innerHTML='<div class="usd">ใส่จำนวนหุ้นและต้นทุน (แตะที่แถวหุ้น) เพื่อดูมูลค่าพอร์ตและกำไร/ขาดทุนเป็นบาท</div>';return}
+  const dp=val-day?day/(val-day)*100:0,pl=valK-cost,pp=cost?pl/cost*100:0;
+  $("sum").innerHTML=`<div class="usd">มูลค่าพอร์ต</div><div class="big">฿${f(val*r)}</div><div class="sub"><span class="${cl(day)}">วันนี้ ${sg(day)}฿${f(Math.abs(day*r))} (${sg(dp)}${f(Math.abs(dp))}%)</span>${cost?`<span class="${cl(pl)}">กำไรสะสม ${sg(pl)}฿${f(Math.abs(pl*r))} (${sg(pp)}${f(Math.abs(pp))}%)</span>`:""}</div>`;
+}
+function render(){
+  $("rateBtn").textContent="฿"+f(st.rate)+" / $1";
+  renderSum();
+  $("list").innerHTML=ord().map(i=>{
+    const it=st.items[i],pv=it.p-it.c,pct=pv?it.c/pv*100:0,q=it.q||0,k=it.k||0;
+    let hold="";
+    if(q&&k&&it.p){const pl=(it.p-k)*q*st.rate,pp=(it.p/k-1)*100;hold=`<div class="hold ${cl(pl)}">กำไร ${sg(pl)}฿${f(Math.abs(pl))} (${sg(pp)}${f(Math.abs(pp))}%)</div>`}
+    return `${it.note?`<div class="note">${esc(it.note)}</div>`:""}<div class="row" data-i="${i}"><div class="l"><div class="sym">${esc(it.s)}${it.hi||it.lo?" 🔔":""}</div><div class="nm">${esc(it.n)}</div></div>${spark(it)}<div class="r"><div class="px">${it.p?"฿"+f(it.p*st.rate):"…"}</div><div class="ch ${cl(it.c)}">${sg(it.c)}${f(Math.abs(it.c*st.rate))} &nbsp;${sg(it.c)}${f(Math.abs(pct))}%</div><div class="usd">$${f(it.p)}${q?" · ถือ "+q:""}</div>${hold}</div></div>`;
+  }).join("");
+}
+$("list").onclick=e=>{const r=e.target.closest(".row");if(r)openEdit(+r.dataset.i)};
+
+// ---- ราคาเตือน ----
+function renderBanner(){
+  $("banner").innerHTML=st.msgs.length?`<div class="banner">${st.msgs.map(m=>"🔔 "+esc(m)).join("<br>")}<br><button class="rate" id="bnX" style="margin-top:8px">ปิดการแจ้งเตือน</button></div>`:"";
+  const b=$("bnX");if(b)b.onclick=()=>{st.msgs=[];save();renderBanner()};
+}
+function fire(m){
+  st.msgs.push(m);if(st.msgs.length>10)st.msgs.shift();save();renderBanner();
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("ViewDime",{body:m})}catch(e){}
+}
+function checkAlerts(){
+  st.items.forEach(it=>{
+    if(!it.p)return;
+    [["h",it.hi,it.p>=it.hi,"ขึ้นถึง"],["l",it.lo,it.p<=it.lo,"ลงถึง"]].forEach(([t,v,hit,w])=>{
+      const k=it.s+":"+t;
+      if(v&&hit&&!st.fired[k]){st.fired[k]=1;fire(it.s+" "+w+" $"+f(v)+" (ตอนนี้ $"+f(it.p)+")")}
+    });
+  });
+}
+
+// ---- แก้ไข/เพิ่มหุ้น ----
+function openEdit(i){
+  edit=i;const it=i>=0?st.items[i]:{s:"",n:"",q:"",k:"",hi:"",lo:"",note:""};
+  $("dTitle").textContent=i>=0?"แก้ไข "+it.s:"เพิ่มสัญลักษณ์";
+  $("fSym").value=it.s;$("fName").value=it.n||"";$("fQty").value=it.q||"";$("fCost").value=it.k||"";
+  $("fHi").value=it.hi||"";$("fLo").value=it.lo||"";$("fNote").value=it.note||"";
+  $("bDel").style.display=i>=0?"":"none";$("dlg").showModal();
+}
+$("addBtn").onclick=()=>openEdit(-1);
+$("bCancel").onclick=()=>$("dlg").close();
+$("bSave").onclick=()=>{
+  const s=$("fSym").value.trim().toUpperCase();if(!s)return;
+  const old=edit>=0?st.items[edit]:{p:0,c:0};
+  const it=Object.assign({},old,{s,n:$("fName").value.trim(),note:$("fNote").value.trim(),q:num($("fQty").value),k:num($("fCost").value),hi:num($("fHi").value),lo:num($("fLo").value)});
+  delete st.fired[s+":h"];delete st.fired[s+":l"];
+  if(edit>=0)st.items[edit]=it;else st.items.push(it);
+  if((it.hi||it.lo)&&"Notification" in window&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}
+  push();render();$("dlg").close();connectWS();refresh();loadHist();
+};
+$("bDel").onclick=()=>{st.items.splice(edit,1);push();render();$("dlg").close();connectWS()};
+
+// ---- ตั้งค่า ----
+$("rateBtn").onclick=()=>{$("fRate").value=st.rate;$("fKey").value=st.key;$("fSec").value=st.sec;$("fCode").value=st.sc;$("fHold").checked=!!st.hold;$("copyLink").textContent="📋 คัดลอกลิงก์สำหรับเครื่องอื่น";$("rdlg").showModal()};
+$("rCancel").onclick=()=>$("rdlg").close();
+$("copyLink").onclick=async()=>{const u=location.origin+location.pathname+"#k="+encodeURIComponent(st.key)+"&s="+encodeURIComponent(st.sec)+"&c="+encodeURIComponent(st.sc);
+  try{await navigator.clipboard.writeText(u);$("copyLink").textContent="✓ คัดลอกแล้ว"}catch(e){prompt("คัดลอกลิงก์นี้",u)}};
+$("rSave").onclick=()=>{
+  const v=parseFloat($("fRate").value);if(v>0)st.rate=v;
+  st.key=$("fKey").value.trim();st.sec=$("fSec").value.trim();
+  const c=$("fCode").value.trim();if(c&&c!==st.sc){st.sc=c;st.ts=0}
+  const hold=$("fHold").checked,hc=hold!==!!st.hold;st.hold=hold;
+  save();syncHash();render();$("rdlg").close();refresh();connectWS();loadHist();hc?push():pull();
+};
+
+// ---- ไอคอน + manifest ----
+try{
+  const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+  x.fillStyle="#2962ff";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.font="bold 84px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("VD",90,94);
+  $("icon").href=c.toDataURL("image/png");
+  const m={name:"ViewDime",short_name:"ViewDime",display:"standalone",background_color:"#ffffff",theme_color:"#ffffff",start_url:".",icons:[{src:c.toDataURL("image/png"),sizes:"180x180",type:"image/png"}]};
+  const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/json"}));document.head.appendChild(l);
+}catch(e){}
+
+// ---- ข้อมูลสด (Alpaca) ----
+const setStat=t=>{$("stat").textContent=t};
+const hdr=()=>({"APCA-API-KEY-ID":st.key,"APCA-API-SECRET-KEY":st.sec});
+const syms=()=>st.items.map(i=>i.s).join(",");
+async function refresh(){
+  if(!st.key||!st.sec){setStat("ใส่ Alpaca Key ในตั้งค่า (แตะ ฿)");return}
+  if(Date.now()-rateT>6e5){try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const j=await r.json();if(j.rates&&j.rates.THB){st.rate=j.rates.THB;rateT=Date.now()}}catch(e){}}
+  if(!st.items.length)return;
+  try{
+    const r=await fetch("https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols="+encodeURIComponent(syms()),{headers:hdr()});
+    const t=await r.text();
+    if(!r.ok){setStat("⚠ Alpaca "+r.status+": "+t.slice(0,80));return}
+    const j=JSON.parse(t);let ok=0;
+    st.items.forEach(it=>{const q=j[it.s];if(!q)return;const p=q.latestTrade&&q.latestTrade.p;const pc=q.prevDailyBar&&q.prevDailyBar.c;if(p){ok++;it.p=p;if(pc){it.pc=pc;it.c=p-pc}}});
+    if(!ok){setStat("⚠ ไม่พบราคาจาก Alpaca");return}
+    checkAlerts();save();render();if(!wsOk)setStat("● อัปเดต "+new Date().toLocaleTimeString("th-TH"));
+    if(Date.now()-histT>18e5)loadHist();
+  }catch(e){setStat("⚠ ดึงราคา REST ไม่ได้ ("+e.message+") อาจถูกบล็อก CORS")}
+}
+async function loadHist(){
+  if(!st.key||!st.sec||!st.items.length)return;
+  histT=Date.now();
+  try{
+    const start=new Date(Date.now()-50*864e5).toISOString().slice(0,10);
+    const r=await fetch("https://data.alpaca.markets/v2/stocks/bars?timeframe=1Day&feed=iex&adjustment=split&limit=10000&start="+start+"&symbols="+encodeURIComponent(syms()),{headers:hdr()});
+    if(!r.ok)return;const j=await r.json();
+    for(const k in (j.bars||{}))hist[k]=j.bars[k].map(b=>b.c);
+    render();
+  }catch(e){}
+}
+function connectWS(){
+  clearTimeout(wsT);wsOk=false;
+  try{if(ws){ws.onclose=null;ws.close()}}catch(e){}
+  if(!st.key||!st.sec||!st.items.length)return;
+  ws=new WebSocket("wss://stream.data.alpaca.markets/v2/iex");
+  ws.onopen=()=>ws.send(JSON.stringify({action:"auth",key:st.key,secret:st.sec}));
+  ws.onmessage=e=>{let a;try{a=JSON.parse(e.data)}catch(x){return}
+    a.forEach(m=>{
+      if(m.T==="success"&&m.msg==="authenticated"){ws.send(JSON.stringify({action:"subscribe",trades:st.items.map(i=>i.s)}));wsOk=true;setStat("● เชื่อมต่อ real-time แล้ว (รอรายการซื้อขาย)")}
+      else if(m.T==="error"){wsOk=false;setStat("⚠ Alpaca WS "+m.code+": "+m.msg)}
+      else if(m.T==="t"){const it=st.items.find(i=>i.s===m.S);if(it){it.p=m.p;if(it.pc)it.c=m.p-it.pc;dirty=true;setStat("● สด real-time · "+new Date().toLocaleTimeString("th-TH"))}}
+    })};
+  ws.onclose=()=>{wsOk=false;wsT=setTimeout(connectWS,10000)};
+}
+
+// ---- ซิงก์ Firebase ----
+const DB="https://viewdime-default-rtdb.asia-southeast1.firebasedatabase.app";
+const lurl=()=>DB+"/lists/"+encodeURIComponent(st.sc)+".json";
+const sy=t=>{const e=$("sy");if(e)e.textContent=t+" · รหัสท้าย …"+st.sc.slice(-4)};
+const slim=()=>st.items.map(i=>{const o={s:i.s,n:i.n||"",note:i.note||""};if(st.hold){o.q=i.q||0;o.k=i.k||0;o.hi=i.hi||0;o.lo=i.lo||0}return o});
+async function push(){
+  st.ts=Date.now();save();
+  try{const r=await fetch(lurl(),{method:"PUT",body:JSON.stringify({ts:st.ts,hold:!!st.hold,items:slim()})});
+    sy(r.ok?"☁ ซิงก์แล้ว "+new Date().toLocaleTimeString("th-TH"):"☁ ซิงก์ไม่สำเร็จ (HTTP "+r.status+")")}
+  catch(e){sy("☁ ซิงก์ไม่สำเร็จ ("+e.message+")")}
+}
+async function pull(){
+  if(!st.sc)return;
+  try{
+    const r=await fetch(lurl(),{cache:"no-store"});
+    if(!r.ok){sy("☁ ซิงก์ไม่สำเร็จ (HTTP "+r.status+")");return}
+    const d=await r.json();
+    if(d===null){if(st.items.length)await push();return}
+    if(d.ts>(st.ts||0)){
+      const old={};st.items.forEach(i=>old[i.s]=i);
+      st.hold=!!d.hold;
+      st.items=(d.items||[]).map(x=>Object.assign({p:0,c:0},old[x.s]||{},{s:x.s,n:x.n||"",note:x.note||""},d.hold?{q:x.q||0,k:x.k||0,hi:x.hi||0,lo:x.lo||0}:{}));
+      st.ts=d.ts;save();render();connectWS();refresh();loadHist();
+    }
+    sy("☁ ซิงก์แล้ว "+new Date().toLocaleTimeString("th-TH"));
+  }catch(e){sy("☁ ซิงก์ไม่สำเร็จ ("+e.message+")")}
+}
+
+// ---- สำรวจหุ้นที่ยังไม่ได้เพิ่ม ----
+let tab="mine",xt="active";const ex={};
+const SCR="https://data.alpaca.markets/v1beta1/screener/stocks";
+const XL={
+ mag7:[["AAPL","Apple"],["MSFT","Microsoft"],["GOOGL","Alphabet (Google)"],["AMZN","Amazon"],["META","Meta Platforms"],["NVDA","NVIDIA"],["TSLA","Tesla"]],
+ semi:[["NVDA","NVIDIA"],["AMD","AMD"],["AVGO","Broadcom"],["TSM","TSMC (ADR)"],["ASML","ASML (ADR)"],["INTC","Intel"],["MU","Micron"],["QCOM","Qualcomm"],["AMAT","Applied Materials"],["LRCX","Lam Research"]],
+ ai:[["PLTR","Palantir"],["ORCL","Oracle"],["CRM","Salesforce"],["NOW","ServiceNow"],["CRWD","CrowdStrike"],["SNOW","Snowflake"],["ADBE","Adobe"],["PANW","Palo Alto Networks"]],
+ div:[["SCHD","Schwab US Dividend ETF"],["VYM","Vanguard High Dividend ETF"],["VIG","Vanguard Dividend Appreciation"],["JEPI","JPMorgan Equity Premium Income"],["O","Realty Income"],["KO","Coca-Cola"],["JNJ","Johnson & Johnson"],["PG","Procter & Gamble"],["XOM","Exxon Mobil"]],
+ etf:[["VOO","Vanguard S&P 500"],["VTI","Vanguard Total Market"],["SPY","SPDR S&P 500"],["QQQ","Invesco QQQ (Nasdaq 100)"],["VT","Vanguard Total World"],["VXUS","Vanguard Intl ex-US"],["BND","Vanguard Total Bond"],["GLD","SPDR Gold (ทองคำ)"],["IAU","iShares Gold (ทองคำ)"],["SLV","iShares Silver (เงิน)"]]
+};
+const XT=[["active","🔥 ยอดนิยม"],["up","📈 ขึ้นแรง"],["down","📉 ลงแรง"],["mag7","💻 Big Tech"],["semi","🔬 เซมิคอนดักเตอร์"],["ai","🤖 AI/ซอฟต์แวร์"],["div","💰 ปันผล"],["etf","🏛 ETF/ทอง"]];
+function renderTabs(){
+  $("tabs").innerHTML=[["mine","★ ของฉัน"],["ex","🔍 สำรวจหุ้น"]].map(([k,t])=>`<button class="tab${tab===k?" on":""}" data-k="${k}">${t}</button>`).join("");
+  $("mine").style.display=tab==="mine"?"":"none";$("explore").style.display=tab==="ex"?"":"none";
+}
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;tab=b.dataset.k;renderTabs();if(tab==="ex"){renderEx();loadEx()}else render()};
+function renderXChips(){$("xchips").innerHTML=XT.map(([k,t])=>`<button class="chip${xt===k?" on":""}" data-k="${k}">${t}</button>`).join("")}
+$("xchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;xt=b.dataset.k;$("xmsg").textContent="";renderXChips();renderEx();loadEx()};
+async function getj(u){const r=await fetch(u,{headers:hdr()});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function snapRows(list){
+  const j=await getj("https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols="+encodeURIComponent(list.map(x=>x[0]).join(",")));
+  return list.map(([s,n])=>{const q=j[s]||{},p=(q.latestTrade&&q.latestTrade.p)||0,pc=(q.prevDailyBar&&q.prevDailyBar.c)||0;return{s,n,p,pc,c:p&&pc?p-pc:0}}).filter(x=>x.p);
+}
+async function loadEx(){
+  if(tab!=="ex"||xt==="search")return;
+  if(!st.key||!st.sec){$("xmsg").textContent="ใส่ Alpaca Key ก่อน (แตะ ฿)";return}
+  const k=xt;if(!ex[k])$("xmsg").textContent="กำลังโหลด…";
+  try{
+    let list;
+    if(k==="active"){const j=await getj(SCR+"/most-actives?by=volume&top=30");list=(j.most_actives||[]).map(x=>[x.symbol,""])}
+    else if(k==="up"||k==="down"){const j=await getj(SCR+"/movers?top=50");const a=(k==="up"?j.gainers:j.losers)||[];
+      list=a.filter(x=>x.price===undefined||x.price>=5).map(x=>[x.symbol,""])}
+    else list=XL[k];
+    list=list.filter(x=>/^[A-Z]{1,5}$/.test(x[0])).slice(0,25);
+    if(!list.length){ex[k]=[];if(k===xt)$("xmsg").textContent="ไม่มีข้อมูลในขณะนี้ (ตลาดอาจยังไม่เปิด)";renderEx();return}
+    ex[k]=await snapRows(list);
+    if(k===xt&&tab==="ex"){$("xmsg").textContent=ex[k].length?"":"ไม่มีข้อมูลในขณะนี้";renderEx()}
+  }catch(e){if(k===xt)$("xmsg").textContent="⚠ โหลดไม่ได้ ("+e.message+")"}
+}
+function renderEx(){
+  const rows=ex[xt]||[],have=new Set(st.items.map(i=>i.s));
+  $("xlist").innerHTML=rows.map(x=>{const pc=x.pc?x.c/x.pc*100:0,d=have.has(x.s);
+    return `<div class="row"><div class="l"><div class="sym">${esc(x.s)}</div><div class="nm">${esc(x.n)}</div></div><div class="r"><div class="px">฿${f(x.p*st.rate)}</div><div class="ch ${cl(x.c)}">${sg(x.c)}${f(Math.abs(x.c*st.rate))} &nbsp;${sg(x.c)}${f(Math.abs(pc))}%</div><div class="usd">$${f(x.p)}</div></div><button class="plus${d?" done":""}" data-s="${esc(x.s)}">${d?"✓":"＋"}</button></div>`}).join("");
+}
+function addSym(s){
+  if(st.items.some(i=>i.s===s))return;
+  const row=Object.values(ex).flat().find(x=>x.s===s)||{};
+  st.items.push({s,n:row.n||"",p:row.p||0,c:row.c||0,pc:row.pc,note:"",q:0,k:0,hi:0,lo:0});
+  push();render();renderEx();connectWS();loadHist();
+  $("xmsg").textContent="✓ เพิ่ม "+s+" ในรายการ ★ ของฉันแล้ว";
+}
+$("xlist").onclick=e=>{const b=e.target.closest(".plus");if(!b||b.classList.contains("done"))return;addSym(b.dataset.s)};
+async function xSearch(){
+  const s=$("xq").value.trim().toUpperCase().replace(/[^A-Z.]/g,"");if(!s)return;
+  if(!st.key||!st.sec){$("xmsg").textContent="ใส่ Alpaca Key ก่อน (แตะ ฿)";return}
+  $("xmsg").textContent="กำลังค้นหา "+s+"…";
+  try{
+    const rows=await snapRows([[s,""]]);
+    if(!rows.length){$("xmsg").textContent="ไม่พบ "+s+" (ชื่อย่อผิดหรือยังไม่มีราคา) ลองตรวจชื่อย่ออีกครั้ง";return}
+    ex.search=rows;xt="search";renderXChips();$("xmsg").textContent="";renderEx();
+  }catch(e){$("xmsg").textContent="⚠ ค้นหาไม่ได้ ("+e.message+")"}
+}
+$("xgo").onclick=xSearch;
+$("xq").onkeydown=e=>{if(e.key==="Enter")xSearch()};
+setInterval(()=>{if(!document.hidden&&tab==="ex")loadEx()},15000);
+
+// ---- อัปเดตตัวเอง ----
+const VER=(document.querySelector('meta[name="app-version"]')||{}).content;
+$("vn").textContent="v"+VER;
+async function checkUpdate(){
+  try{
+    const r=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"});
+    const m=(await r.text()).match(/name="app-version" content="([^"]+)"/);
+    if(m&&VER&&m[1]!==VER)location.replace(location.pathname+"?v="+m[1]+location.hash);
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();pull();checkUpdate();if(!ws||ws.readyState>1)connectWS()}});
+
+// ---- เริ่มทำงาน ----
+setInterval(()=>{if(dirty){dirty=false;checkAlerts();render();save()}},500);
+setInterval(()=>{if(!document.hidden)refresh()},15000);
+setInterval(()=>{if(!document.hidden)pull()},5000);
+setInterval(checkUpdate,300000);
+renderTabs();renderXChips();renderChips();renderBanner();render();
+refresh();connectWS();pull();checkUpdate();
+</script>
+</body>
+</html>
