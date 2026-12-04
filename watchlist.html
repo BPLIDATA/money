@@ -140,12 +140,20 @@ function spark(it){
   const pts=a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+","+(hh-1-(mx>mn?(v-mn)/(mx-mn)*(hh-2):hh/2)).toFixed(1)).join(" ");
   return `<svg class="spark" viewBox="0 0 ${w} ${hh}"><polyline fill="none" stroke="var(${a[a.length-1]>=a[0]?"--up":"--dn"})" stroke-width="1.6" points="${pts}"/></svg>`;
 }
+function sendParentSummary(profit,percent){
+  try{if(window.parent!==window)window.parent.postMessage({type:"viewdime-summary",profit,percent},location.origin==="null"?"*":location.origin)}catch(e){}
+}
+window.addEventListener("message", function(e){
+  if(e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.type !== "request-viewdime-summary") return;
+  renderSum();
+});
 function renderSum(){
   let val=0,day=0,cost=0,valK=0,n=0;
   st.items.forEach(it=>{const q=it.q||0;if(!q||!it.p)return;n++;val+=q*it.p;day+=q*it.c;if(it.k){cost+=q*it.k;valK+=q*it.p}});
   const r=st.rate;
-  if(!n){$("sum").innerHTML='<div class="usd">ใส่จำนวนหุ้นและต้นทุน (แตะที่แถวหุ้น) เพื่อดูมูลค่าพอร์ตและกำไร/ขาดทุนเป็นบาท</div>';return}
+  if(!n){sendParentSummary(null,null);$("sum").innerHTML='<div class="usd">ใส่จำนวนหุ้นและต้นทุน (แตะที่แถวหุ้น) เพื่อดูมูลค่าพอร์ตและกำไร/ขาดทุนเป็นบาท</div>';return}
   const dp=val-day?day/(val-day)*100:0,pl=valK-cost,pp=cost?pl/cost*100:0;
+  sendParentSummary(cost?pl*r:null,cost?pp:null);
   $("sum").innerHTML=`<div class="usd">มูลค่าพอร์ต</div><div class="big">฿${f(val*r)}</div><div class="sub"><span class="${cl(day)}">วันนี้ ${sg(day)}฿${f(Math.abs(day*r))} (${sg(dp)}${f(Math.abs(dp))}%)</span>${cost?`<span class="${cl(pl)}">กำไรสะสม ${sg(pl)}฿${f(Math.abs(pl*r))} (${sg(pp)}${f(Math.abs(pp))}%)</span>`:""}</div>`;
 }
 function render(){

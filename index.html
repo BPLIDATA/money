@@ -131,6 +131,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
 .subfund-amt{font-size:14px;font-weight:800;text-align:right;white-space:nowrap}
 .subfund-amt.mut{color:var(--mut)}
 .subfund-amt small{display:block;font-size:10px;font-weight:400;color:var(--mut)}
+.subfund-profit{flex:1;min-width:0;text-align:center;white-space:nowrap;font-size:12px;font-weight:700}@media(max-width:400px){.subfund-profit{font-size:10px}}
 .subfund-editor-card{margin-left:18px;border-left:3.5px solid var(--pri)!important;background:var(--card)!important}
 .badge-subfund{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--pri);display:inline-flex;align-items:center;gap:4px}
 .filter-active-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:var(--soft);border:1px solid var(--pri);font-size:13px;color:var(--pri);font-weight:600}
@@ -403,7 +404,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
 
   <!-- หน้าประวัติกิจกรรม -->
   <section id="p-watchlist" class="hide" style="position:fixed;inset:0;z-index:20;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--bg)">
-    <iframe title="ViewDime หุ้นที่ติดตาม" src="watchlist.html#k=PKIADBBIZUMUZW4OWQQ3D7RESF&amp;s=5JrP7Hrp8YKGPfPuvtz6VCXmKDXrSXuuH2dVLGCfVaN6&amp;c=wm201pk9rppl3cpq6z9i7hzz" style="display:block;width:100%;height:100%;border:0"></iframe>
+    <iframe id="watchlistFrame" title="ViewDime หุ้นที่ติดตาม" src="watchlist.html#k=PKIADBBIZUMUZW4OWQQ3D7RESF&amp;s=5JrP7Hrp8YKGPfPuvtz6VCXmKDXrSXuuH2dVLGCfVaN6&amp;c=wm201pk9rppl3cpq6z9i7hzz" style="display:block;width:100%;height:100%;border:0"></iframe>
   </section>
   <section id="p-log" class="hide">
     <div class="card"><div id="logList"></div></div>
@@ -562,7 +563,17 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
 <script src="config.js"></script>
 <script>
 (function(){
-  var APP_VERSION = "3.4";
+  if(!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey){
+    window.FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDIU0cNgGHv6icipgioFdusphWh9utWQlg",
+      authDomain: "gasbuynam.firebaseapp.com",
+      projectId: "gasbuynam",
+      storageBucket: "gasbuynam.firebasestorage.app",
+      messagingSenderId: "501714524135",
+      appId: "1:501714524135:web:992b8fdcbfc872d9ad8f42"
+    };
+  }
+  var APP_VERSION = "3.6";
   var $ = function(i){ return document.getElementById(i); };
   var TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
   var DEFAULT_CATS = {
@@ -607,9 +618,18 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
     armed: null,
     unsub: [],
     editingTx: null,
-    activeGoal: null
+    activeGoal: null,
+    watchlistProfit: null
   };
   S.month.setDate(1);
+  window.addEventListener("message", function(e){
+    var frame = $("watchlistFrame"), data = e.data || {};
+    if(!frame || e.source !== frame.contentWindow || e.origin !== location.origin || data.type !== "viewdime-summary") return;
+    var profit = data.profit == null ? NaN : Number(data.profit);
+    var percent = data.percent == null ? NaN : Number(data.percent);
+    S.watchlistProfit = Number.isFinite(profit) && Number.isFinite(percent) ? {profit:profit, percent:percent} : null;
+    render();
+  });
 
   function ls(k, v){
     try {
@@ -964,7 +984,13 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
     document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === page); });
     if(S.name) updBadge();
   }
-  document.querySelectorAll(".tabs button").forEach(function(b){ b.onclick = function(){ show(b.dataset.t); }; });
+  document.querySelectorAll(".tabs button").forEach(function(b){ b.onclick = function(){
+    show(b.dataset.t);
+    if(b.dataset.t === "watchlist"){
+      var frame = $("watchlistFrame");
+      try{if(frame && frame.contentWindow) frame.contentWindow.postMessage({type:"request-viewdime-summary"}, location.origin === "null" ? "*" : location.origin)}catch(e){}
+    }
+  }; });
 
   // 1. จัดการหมวดหมู่ / หัวข้อ
   function fillCats(selectId, type, selectedVal){
@@ -2036,7 +2062,19 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
             }
             var cSub = el("small", null, isChildSel ? "กำลังเลือกดู" : "แตะเพื่อดูเฉพาะรายการ");
             cAmt.appendChild(cSub);
-            itemChild.appendChild(cLeft); itemChild.appendChild(cAmt);
+            itemChild.appendChild(cLeft);
+            if(/dime/i.test(cFund.name || "") && !cMasked){
+              var wp = S.watchlistProfit;
+              var profitEl = el("div", "subfund-profit" + (wp ? "" : " hide"));
+              if(wp){
+                var ps = wp.profit >= 0 ? "+" : "−";
+                var pps = wp.percent >= 0 ? "+" : "−";
+                profitEl.textContent = "กำไรสะสม " + ps + "฿" + Math.abs(wp.profit).toLocaleString("th-TH", {minimumFractionDigits:2, maximumFractionDigits:2}) + " (" + pps + Math.abs(wp.percent).toFixed(2) + "%)";
+                profitEl.classList.add(wp.profit >= 0 ? "inc" : "exp");
+              }
+              itemChild.appendChild(profitEl);
+            }
+            itemChild.appendChild(cAmt);
 
             itemChild.onclick = function(e){
               e.stopPropagation();
