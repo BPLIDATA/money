@@ -197,7 +197,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
 <body>
 <div class="wrap">
   <div class="row">
-    <h1>💰 รายรับรายจ่ายของเรา <button class="ver" id="verHead" title="แตะเพื่อบังคับอัปเดต"></button></h1>
+    <h1>💰 รายรับรายจ่ายของเรา <button class="ver" id="verHead" title="แตะเพื่อตรวจสอบและติดตั้งเวอร์ชันใหม่"></button></h1>
     <div style="display:flex;gap:4px">
       <button class="link" id="csvBtn" title="ส่งออก Excel / CSV">📥 CSV</button>
       <button class="link" id="cfgBtn">⚙︎ ตั้งค่า</button>
@@ -280,6 +280,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
       <label>topic ของคุณ (ใช้ใส่ในแอป ntfy)</label>
       <div style="display:flex;gap:6px"><input id="nTopic" readonly placeholder="บันทึกชื่อและรหัสห้องก่อน"><button class="mini" id="nCopy" style="height:44px">คัดลอก</button></div>
       <div class="hint" id="verTxt" style="margin-top:10px"></div>
+      <button class="mini" id="checkUpdateBtn" style="width:100%;margin-top:8px;color:var(--pri);font-weight:700">↻ ตรวจสอบอัปเดต</button>
     </div>
   </section>
 
@@ -573,7 +574,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
       appId: "1:501714524135:web:992b8fdcbfc872d9ad8f42"
     };
   }
-  var APP_VERSION = "3.6";
+  var APP_VERSION = "3.6.1";
   var $ = function(i){ return document.getElementById(i); };
   var TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
   var DEFAULT_CATS = {
@@ -2935,7 +2936,7 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
   // ตรวจเวอร์ชันใหม่ & PWA Service Worker
   $("verTxt").textContent = "เวอร์ชันแอป " + APP_VERSION;
   $("verHead").textContent = "v" + APP_VERSION;
-  $("verHead").onclick = function(){ this.textContent = "กำลังอัปเดต…"; doUpdate(); };
+  $("verHead").onclick = function(){ checkUpdate(true); };
 
   try { if(location.search) history.replaceState(null, "", location.pathname); } catch(e){}
 
@@ -2953,23 +2954,39 @@ input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle}
     location.replace(location.pathname + "?v=" + Date.now());
   }
 
-  async function checkUpdate(){
+  async function checkUpdate(manual){
+    var vbtn = $("verHead");
+    if(manual && vbtn){ vbtn.disabled = true; vbtn.textContent = "กำลังตรวจ…"; }
     try {
+      if("serviceWorker" in navigator){
+        try { var reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); } catch(e){}
+      }
       var r = await fetch(location.pathname + "?_=" + Date.now(), {cache:"no-store"});
+      if(!r.ok) throw new Error("HTTP " + r.status);
       var t = await r.text();
       var m = t.match(/APP_VERSION\s*=\s*"([^"]+)"/);
-      if(!m || m[1] === APP_VERSION){ $("upd").classList.add("hide"); return; }
+      if(!m){ if(manual) toast("ตรวจสอบเวอร์ชันไม่สำเร็จ"); return; }
+      if(m[1] === APP_VERSION){
+        $("upd").classList.add("hide");
+        if(manual) toast("ใช้เวอร์ชันล่าสุดแล้ว (v" + APP_VERSION + ")");
+        return;
+      }
+      $("updTxt").textContent = "พบเวอร์ชันใหม่ (" + m[1] + ") กำลังอัปเดต…";
+      $("updBtn").textContent = "อัปเดตเลย"; $("upd").classList.remove("hide");
+      if(manual){ doUpdate(); return; }
       var tried = null; try { tried = sessionStorage.getItem("m_try"); } catch(e){}
       if(tried !== m[1]){
         try { sessionStorage.setItem("m_try", m[1]); } catch(e){}
-        $("updTxt").textContent = "กำลังอัปเดตเป็นเวอร์ชัน " + m[1] + "…";
-        $("upd").classList.remove("hide");
         doUpdate(); return;
       }
       $("updTxt").textContent = "มีเวอร์ชันใหม่ (" + m[1] + ") — แตะเพื่ออัปเดต";
-      $("updBtn").textContent = "อัปเดตเลย"; $("upd").classList.remove("hide");
-    } catch(e){}
+    } catch(e){
+      if(manual) toast("ตรวจสอบไม่ได้ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง");
+    } finally {
+      if(manual && vbtn){ vbtn.disabled = false; vbtn.textContent = "v" + APP_VERSION; }
+    }
   }
+  $("checkUpdateBtn").onclick = function(){ checkUpdate(true); };
   $("updBtn").onclick = function(){ this.disabled = true; this.textContent = "กำลังอัปเดต…"; doUpdate(); };
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) checkUpdate(); });
   setInterval(checkUpdate, 300000); setTimeout(checkUpdate, 3000);

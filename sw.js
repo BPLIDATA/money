@@ -1,4 +1,4 @@
-const CACHE = "money-v21";
+const CACHE = "money-v22";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const OPTIONAL_FILES = ["./config.js", "./watchlist.html"];
 self.addEventListener("install", e => {
